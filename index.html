@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Awin Jomon | Web Developer</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+html{scroll-behavior:smooth;}
+body{background:#0f172a;color:white;overflow-x:hidden;}
+
+.hero{height:100vh;display:flex;justify-content:center;align-items:center;text-align:center;}
+.hero-img{width:180px;height:180px;border-radius:50%;border:4px solid #38bdf8;object-fit:cover;margin-bottom:20px;}
+.hero-name{font-size:40px;color:#38bdf8;}
+.hero-title{color:#94a3b8;margin:10px 0 20px;}
+.btn{padding:10px 20px;background:#38bdf8;color:black;border:none;border-radius:6px;font-weight:bold;cursor:pointer;}
+
+.navbar{display:flex;justify-content:space-between;padding:15px 60px;background:#020617;}
+.logo span{color:#38bdf8;}
+.nav-links{list-style:none;display:flex;gap:20px;}
+.nav-links a{color:white;text-decoration:none;}
+
+section{padding:80px 60px;}
+h2{color:#38bdf8;margin-bottom:20px;}
+
+.social-icons{margin-top:20px;display:flex;gap:20px;}
+.social-icons a{color:white;font-size:22px;}
+
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+.cert-card{background:#020617;padding:20px;border-radius:10px;border:1px solid rgba(56,189,248,0.3);}
+.cert-card h3{color:#38bdf8;margin-bottom:10px;}
+.cert-card p{margin-bottom:10px;color:#cbd5e1;}
+
+input,textarea{width:100%;padding:10px;margin-bottom:15px;border-radius:6px;border:none;}
+
+.feedback-card{background:#020617;padding:15px;border-radius:8px;margin-bottom:15px;border-left:4px solid #38bdf8;}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);justify-content:center;align-items:center;}
+.modal-content{width:90%;height:90%;background:black;border-radius:8px;overflow:hidden;}
+.modal-content iframe{width:100%;height:100%;border:none;}
+.close-btn{position:absolute;top:10px;right:20px;font-size:28px;cursor:pointer;}
+
+footer{text-align:center;padding:20px;background:#020617;color:#94a3b8;}
+
+@media(max-width:768px){
+.navbar{flex-direction:column;gap:10px;}
+section{padding:40px 20px;}
+}
+</style>
+</head>
+
+<body>
+
+<section class="hero">
+<div>
+<img src="myphoto.jpg" class="hero-img">
+<h1 class="hero-name">Awin Jomon</h1>
+<p class="hero-title">Full Stack Developer</p>
+<a href="#main" class="btn">Enter Portfolio</a>
+</div>
+</section>
+
+<div id="main">
+
+<nav class="navbar">
+<h2 class="logo">Awin<span>Jomon</span></h2>
+<ul class="nav-links">
+<li><a href="#about">About</a></li>
+<li><a href="#certifications">Certifications</a></li>
+<li><a href="#contact">Contact</a></li>
+<li><a href="#feedback">Feedback</a></li>
+</ul>
+</nav>
+
+<section id="about">
+<h2>About Me</h2>
+<p>BCA Student | Full Stack Developer | Cloud & AI Learner</p>
+
+<div class="social-icons">
+<a href="https://www.instagram.com/a__win_0/" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+<a href="https://www.linkedin.com/in/awin-jomon-04a111379/" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
+<a href="https://wa.me/qr/T4VQEMUYMYHKC1" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+</div>
+</section>
+
+<section id="certifications">
+<h2>My Certifications</h2>
+<div id="certContainer" class="cert-grid"></div>
+</section>
+
+<section id="contact">
+<h2>Contact Me</h2>
+<form id="contactForm">
+<input type="text" id="name" placeholder="Your Name" required>
+<input type="email" id="email" placeholder="Your Email" required>
+<textarea id="message" placeholder="Your Message" required></textarea>
+<button type="submit" class="btn">Send Message</button>
+</form>
+</section>
+
+<section id="feedback">
+<h2>Feedback</h2>
+<form id="feedbackForm">
+<input type="text" id="fbName" placeholder="Your Name" required>
+<input type="email" id="fbEmail" placeholder="Your Email" required>
+<textarea id="fbMessage" placeholder="Write your feedback..." required></textarea>
+<button type="submit" class="btn">Submit Feedback</button>
+</form>
+<div id="feedbackList"></div>
+</section>
+
+<footer>
+© 2026 Awin Jomon | All Rights Reserved
+</footer>
+
+</div>
+
+<div id="modal" class="modal">
+<div class="modal-content">
+<span class="close-btn" onclick="closeModal()">×</span>
+<iframe id="pdfViewer"></iframe>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+// ================= CERTIFICATES =================
+const certificates = [
+{ title:"Frontend Developer", issuer:"Infosys", year:"2026", file:"assets/certificates/frontend.pdf"},
+{ title:"HTML5", issuer:"Infosys", year:"2026", file:"assets/certificates/html.pdf"},
+{ title:"CSS3", issuer:"Infosys", year:"2026", file:"assets/certificates/css3.pdf"},
+];
+
+function loadCertificates(){
+const container=document.getElementById("certContainer");
+certificates.forEach(cert=>{
+const card=document.createElement("div");
+card.classList.add("cert-card");
+card.innerHTML=`<h3>${cert.title}</h3>
+<p>${cert.issuer} — ${cert.year}</p>
+<button class="btn" onclick="openModal('${cert.file}')">View PDF</button>`;
+container.appendChild(card);
+});
+}
+function openModal(file){
+document.getElementById("modal").style.display="flex";
+document.getElementById("pdfViewer").src=file;
+}
+function closeModal(){
+document.getElementById("modal").style.display="none";
+document.getElementById("pdfViewer").src="";
+}
+loadCertificates();
+
+// ================= SUPABASE =================
+const SUPABASE_URL="https://kxqlazkoqpnxhkixkrka.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4cWxhemtvcXBueGhraXhrcmthIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE5OTA0NzAsImV4cCI6MjA4NzU2NjQ3MH0.pazNZf0EZosx7duxSabesLHISGKzqgvVuX-OJXPKR6g";
+const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+// ================= CONTACT =================
+document.getElementById("contactForm").addEventListener("submit",async(e)=>{
+e.preventDefault();
+const name=document.getElementById("name").value;
+const email=document.getElementById("email").value;
+const message=document.getElementById("message").value;
+const {error}=await supabase.from("contacts").insert([{name,email,message}]);
+if(error){alert("Error sending message");}
+else{alert("Message Sent Successfully!");e.target.reset();}
+});
+
+// ================= FEEDBACK =================
+const feedbackForm=document.getElementById("feedbackForm");
+const feedbackList=document.getElementById("feedbackList");
+
+feedbackForm.addEventListener("submit",async(e)=>{
+e.preventDefault();
+const name=document.getElementById("fbName").value;
+const email=document.getElementById("fbEmail").value;
+const message=document.getElementById("fbMessage").value;
+
+const {error}=await supabase.from("feedback").insert([{name,email,message}]);
+
+if(error){alert("Error submitting feedback");}
+else{feedbackForm.reset();loadFeedback();}
+});
+
+async function loadFeedback(){
+const {data}=await supabase.from("feedback").select("*").order("created_at",{ascending:false});
+feedbackList.innerHTML="";
+data?.forEach(item=>{
+const div=document.createElement("div");
+div.classList.add("feedback-card");
+div.innerHTML=`<strong>${item.name}</strong>
+<small style="color:#94a3b8;"> (${item.email})</small>
+<p>${item.message}</p>`;
+feedbackList.appendChild(div);
+});
+}
+loadFeedback();
+</script>
+
+</body>
+</html>
